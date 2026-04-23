@@ -258,9 +258,16 @@ impl KanpigCommand for PlupCommand {
                 let m_receiver = task_receiver.clone();
                 let m_result_sender = result_sender.clone();
                 thread::spawn(move || {
+                    let is_cram = m_args
+                        .bam
+                        .file_name()
+                        .and_then(|name| name.to_str())
+                        .is_some_and(|name| name.ends_with(".cram"));
                     let mut m_bam = open_bam(&m_args.bam).expect("BAM already checked");
-                    if let Some(ref ref_name) = m_args.reference {
-                        let _ = m_bam.set_reference(ref_name);
+                    if !is_cram {
+                        if let Some(ref ref_name) = m_args.reference {
+                            let _ = m_bam.set_reference(ref_name);
+                        }
                     }
                     loop {
                         match m_receiver.recv() {

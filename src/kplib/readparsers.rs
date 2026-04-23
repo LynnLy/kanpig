@@ -48,8 +48,14 @@ impl BamParser {
         sample_count: usize,
         params: GraphParams,
     ) -> Self {
+        let is_cram = bam_name
+            .file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.ends_with(".cram"));
         let mut bam = open_bam(&bam_name).expect("BAM already checked");
-        let _ = bam.set_reference(ref_name.clone());
+        if !is_cram {
+            let _ = bam.set_reference(ref_name.clone());
+        }
         Self {
             bam,
             reference,
